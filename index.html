@@ -33,7 +33,7 @@ td input{width:92px;padding:8px}
 </style>
 </head>
 <body>
-<header><h1>📒 Khata Scan</h1><p>पुरानी बही का फोटो → साफ़ उधार खाता। Khatabook helps from today — Khata Scan brings your last 3 years.</p></header>
+<header><h1>📒 Khata Scan</h1><p>पुरानी बही का फोटो → साफ़ उधार खाता। Khatabook helps from today — Khata Scan is for the paper bahi you already have.</p></header>
 <main>
 <section class="card" aria-label="Khata page">
 <h2>1️⃣ बही के पन्ने का फोटो</h2>
@@ -54,7 +54,7 @@ td input{width:92px;padding:8px}
 <h2>2️⃣ Rows जाँचो — लाल = ध्यान दो</h2>
 <div id="banner" aria-live="polite"></div>
 <div style="overflow:auto"><table id="rows"></table></div>
-<p>पन्ने पर लिखा कुल ₹ <input id="pageTotal" type="number" min="0" step="1"> · हिसाब से ₹ <b id="computed" class="big"></b></p>
+<p>पन्ने पर लिखा कुल ₹ <input id="pageTotal" type="number" min="0" step="1" aria-label="पन्ने पर लिखा कुल"> · हिसाब से ₹ <b id="computed" class="big"></b></p>
 <div class="rowbtns">
 <button id="addRow" class="alt">+ Row जोड़ो</button>
 <button id="confirmBtn">✓ Ledger में पक्का करो</button>
@@ -65,10 +65,10 @@ td input{width:92px;padding:8px}
 <h2>✍️ फोटो नहीं चला? हाथ से लिखो (ledger fallback)</h2>
 <p class="muted">Extraction fail हो या पन्ना बहुत खराब हो — बिना फोटो के भी खाता चलता रहेगा।</p>
 <div class="grid">
-<input id="mName" placeholder="नाम / Name" maxlength="60">
-<input id="mItem" placeholder="सामान / Item" maxlength="80">
-<input id="mAmount" type="number" min="1" max="1000000" placeholder="₹ रकम">
-<select id="mType"><option value="udhaar">उधार दिया</option><option value="jama">जमा मिला</option></select>
+<input id="mName" placeholder="नाम / Name" maxlength="60" aria-label="नाम / Name">
+<input id="mItem" placeholder="सामान / Item" maxlength="80" aria-label="सामान / Item">
+<input id="mAmount" type="number" min="1" max="1000000" placeholder="₹ रकम" aria-label="रकम रुपये में">
+<select id="mType" aria-label="उधार या जमा"><option value="udhaar">उधार दिया</option><option value="jama">जमा मिला</option></select>
 </div>
 <div class="rowbtns"><button id="manualBtn" class="alt">Ledger में जोड़ो</button></div>
 </section>
@@ -76,7 +76,7 @@ td input{width:92px;padding:8px}
 <section class="card" aria-label="Ledger">
 <h2>3️⃣ उधार खाता / Ledger</h2>
 <div class="grid" id="stats"></div>
-<p><input id="search" placeholder="🔍 ग्राहक खोजो…" maxlength="60" style="width:100%"></p>
+<p><input id="search" placeholder="🔍 ग्राहक खोजो…" maxlength="60" style="width:100%" aria-label="ग्राहक खोजो"></p>
 <div id="ledger"></div>
 <div class="rowbtns"><button id="exportBtn" class="alt">⬇ Backup (JSON)</button><button id="clearBtn" class="danger">सब साफ़ करो</button></div>
 <p id="saveWarn" class="bad" role="alert" style="display:block"></p><p class="muted">Data सिर्फ़ इसी फोन/browser में रहता है (localStorage). कोई server, कोई upload नहीं। Model कभी पैसे का हिसाब नहीं करता — हिसाब code करता है।</p>
@@ -103,7 +103,7 @@ const PAGES=[
 {note:'साफ़ पन्ना — साफ़ लिखावट, कुल लिखा है।',pageTotal:670,
  truth:[{name:'Ramesh',item:'Atta 10kg',amount:450,date:'2026-12-20',type:'udhaar'},{name:'Sunita',item:'Tel 1L',amount:180,date:'2026-12-21',type:'udhaar'},{name:'Ramesh',item:'Cash diya',amount:200,date:'2026-12-22',type:'jama'},{name:'Amit',item:'Chini 5kg',amount:240,date:'2026-12-23',type:'udhaar'}],
  extracted:[{name:'Ramesh',item:'Atta 10kg',amount:450,date:'2026-12-20',type:'udhaar',confidence:.96},{name:'Sunita',item:'Tel 1L',amount:180,date:'2026-12-21',type:'udhaar',confidence:.91},{name:'Ramesh',item:'Cash diya',amount:200,date:'2026-12-22',type:'jama',confidence:.88},{name:'Amit',item:'Chini 5kg',amount:240,date:'2026-12-23',type:'udhaar',confidence:.9}]},
-{note:'गन्दा पन्ना — छोटे नाम, "do" ditto, कटी रकम, Hinglish. Model 2 रकम गलत पढ़ता है — लाल row जाँचो।',pageTotal:1245,
+{note:'गन्दा पन्ना — छोटे नाम, "do" ditto, कटी रकम, Hinglish. Model 1 रकम गलत पढ़ता है — लाल row जाँचो।',pageTotal:1245,
  truth:[{name:'Ramu Kaka',item:'Chawal 25kg',amount:1100,date:'2026-12-18',type:'udhaar'},{name:'Ramu Kaka',item:'Dal 2kg',amount:260,date:'2026-12-18',type:'udhaar'},{name:'Priya',item:'Sabun + Surf',amount:185,date:'2026-12-19',type:'udhaar'},{name:'Priya',item:'Cash jama',amount:300,date:'2026-12-21',type:'jama'}],
  extracted:[{name:'Ramu Kaka',item:'Chawal 25kg',amount:1100,date:'2026-12-18',type:'udhaar',confidence:.93},{name:'Ramu Kaka',item:'Dal 2kg',amount:200,date:'2026-12-18',type:'udhaar',confidence:.57},{name:'Priya',item:'Sabun + Surf',amount:185,date:'2026-12-19',type:'udhaar',confidence:.84},{name:'Priya',item:'Cash jama',amount:300,date:'2026-12-21',type:'jama',confidence:.79}]},
 {note:'फटा पन्ना — ऊपर overwritten रकम (450→480), नाम आधा कटा, एक row दो बार लिखा।',pageTotal:915,
@@ -111,7 +111,7 @@ const PAGES=[
  extracted:[{name:'Vikash',item:'Atta + Chini',amount:450,date:'2026-12-15',type:'udhaar',confidence:.61},{name:'Geeta',item:'Tel 2L',amount:360,date:'2026-12-16',type:'udhaar',confidence:.89},{name:'Vikash',item:'Cash jama',amount:150,date:'2026-12-17',type:'jama',confidence:.86},{name:'Mohar',item:'Biscuit packet',amount:225,date:'2026-12-17',type:'udhaar',confidence:.52},{name:'Geeta',item:'Tel 2L',amount:360,date:'2026-12-16',type:'udhaar',confidence:.44}]}
 ];
 let pageIdx=0,data=[],ledgerRows=[],ownPhoto=false,frozenAcc=null;const confirmedKeys=new Set();
-try{const raw=JSON.parse(localStorage.getItem('khatascan.v2')||'[]');ledgerRows=Array.isArray(raw)?raw.filter(r=>r&&typeof r.name==='string'&&Number.isFinite(Number(r.amount))).map(r=>({name:r.name.slice(0,60),item:String(r.item||'').slice(0,80),amount:clampAmt(r.amount),type:r.type==='jama'?'jama':'udhaar',date:String(r.date||'').slice(0,10)})):[]}catch(e){ledgerRows=[]}
+try{const raw=JSON.parse(localStorage.getItem('khatascan.v2')||'[]');ledgerRows=Array.isArray(raw)?raw.filter(r=>r&&typeof r.name==='string'&&Number.isFinite(Number(r.amount))).map(r=>({name:r.name.slice(0,60),item:String(r.item||'').slice(0,80),amount:clampAmt(r.amount),type:r.type==='jama'?'jama':'udhaar',date:String(r.date||'').slice(0,10),sample:!!r.sample})):[]}catch(e){ledgerRows=[]}
 const $=id=>document.getElementById(id);
 function save(){try{localStorage.setItem('khatascan.v2',JSON.stringify(ledgerRows.slice(-500)));$('saveWarn').textContent=''}catch(e){$('saveWarn').textContent='⚠ Browser में save नहीं हुआ (storage full/blocked) — Backup (JSON) अभी download कर लो, वरना refresh पर ledger जा सकता है।'}}
 function loadPage(i){pageIdx=i;document.querySelectorAll('.pagebtn').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.page===i)));
@@ -120,15 +120,16 @@ function loadPage(i){pageIdx=i;document.querySelectorAll('.pagebtn').forEach(b=>
  data=PAGES[i].extracted.map(r=>({...r}));frozenAcc=fieldAccuracy(data,PAGES[i].truth);render()}
 function render(){
  const dups=duplicates(data);
- $('rows').innerHTML='<tr><th>नाम<th>सामान<th>₹<th>किस्म<th>भरोसा<th></tr>'+data.map((r,i)=>{
+ $('rows').innerHTML='<tr><th>नाम<th>सामान<th>₹<th>तारीख़<th>किस्म<th>भरोसा<th></tr>'+data.map((r,i)=>{
   const flag=r.confidence<.8||dups.has(i);
   return `<tr class="${flag?'low':''}"><td><input value="${esc(r.name)}" maxlength="60" data-i="${i}" data-f="name" aria-label="Name">
   <td><input value="${esc(r.item)}" maxlength="80" data-i="${i}" data-f="item" aria-label="Item" style="width:110px"><td><input type="number" min="0" max="1000000" value="${clampAmt(r.amount)}" data-i="${i}" data-f="amount" aria-label="Amount">
+  <td><input type="date" value="${esc(r.date||'')}" data-i="${i}" data-f="date" aria-label="Date" style="width:132px">
   <td><button class="alt" data-type="${i}" style="min-height:44px;padding:8px 12px" aria-label="Toggle udhaar jama">${r.type==='jama'?'जमा':'उधार'} ⇄</button>
   <td>${Math.round((r.confidence||0)*100)}%${r.confidence<.8?' ⚠':''}${dups.has(i)?' ⚠ दो बार?':''}
   <td><button class="danger" data-del="${i}" aria-label="Delete row">✕</button></tr>`}).join('');
  document.querySelectorAll('#rows input').forEach(inp=>inp.addEventListener('change',e=>{const i=+e.target.dataset.i,f=e.target.dataset.f;
-  data[i][f]=f==='amount'?clampAmt(e.target.value):e.target.value.slice(0,f==='item'?80:60);render()}));
+  data[i][f]=f==='amount'?clampAmt(e.target.value):e.target.value.slice(0,f==='item'?80:f==='date'?10:60);render();const n=document.querySelector(`#rows input[data-i="${i}"][data-f="${f}"]`);if(n)n.focus()}));
  document.querySelectorAll('[data-type]').forEach(b=>b.addEventListener('click',()=>{const r=data[+b.dataset.type];r.type=r.type==='jama'?'udhaar':'jama';render()}));
  document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{data.splice(+b.dataset.del,1);render()}));
  const total=pageSum(data);$('computed').textContent=total;
@@ -143,11 +144,12 @@ function render(){
 function renderLedger(){
  const bal=balances(ledgerRows),q=$('search').value.trim().toLowerCase();
  const entries=Object.entries(bal).filter(([n])=>!q||n.toLowerCase().includes(q)).sort((a,b)=>b[1]-a[1]);
+ const sampleOnly=new Set(Object.keys(bal).filter(n=>ledgerRows.filter(r=>String(r.name).trim().toLowerCase()===n.toLowerCase()).every(r=>r.sample)));
  const totalUdhaar=Object.values(bal).filter(v=>v>0).reduce((s,v)=>s+v,0);
  $('stats').innerHTML=`<div class="stat">कुल उधार बाकी<b>₹${totalUdhaar}</b></div><div class="stat">ग्राहक<b>${Object.keys(bal).length}</b></div><div class="stat">Entries<b>${ledgerRows.length}</b></div>`;
- $('ledger').innerHTML=entries.length?entries.map(([n,b])=>`<div class="cust"><div><b>${esc(n)}</b><br><span class="muted">${b>0?'उधार बाकी':b<0?'जमा ज़्यादा':'हिसाब साफ़ ✓'}</span></div>
+ $('ledger').innerHTML=entries.length?entries.map(([n,b])=>`<div class="cust"><div><b>${esc(n)}</b>${sampleOnly.has(n)?' <span class="badge b-jama">नमूना</span>':''}<br><span class="muted">${b>0?'उधार बाकी':b<0?'जमा ज़्यादा':'हिसाब साफ़ ✓'}</span></div>
   <div class="big" style="color:${b>0?'#b91c1c':'#166534'}">₹${Math.abs(b)}</div>
-  ${b>0?`<a target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent('Namaste '+n+', aapka udhaar ₹'+b+' baki hai. Kripya jama kar dein. Dhanyavaad!')}"><button>WhatsApp पर भेजो (contact चुनो)</button></a>`:''}</div>`).join('')
+  ${b>0&&!sampleOnly.has(n)?`<a target="_blank" rel="noopener noreferrer" style="background:#15803d;color:#fff;padding:13px 18px;border-radius:10px;font-weight:700;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent('Namaste '+n+', aapka udhaar ₹'+b+' baki hai. Kripya jama kar dein. Dhanyavaad!')}">WhatsApp पर भेजो (contact चुनो)</a>`:''}</div>`).join('')
   :'<p class="muted">अभी ledger खाली है — ऊपर rows पक्का करो या हाथ से लिखो।</p>';
 }
 document.querySelectorAll('.pagebtn').forEach(b=>b.addEventListener('click',()=>loadPage(+b.dataset.page)));
@@ -159,7 +161,8 @@ $('confirmBtn').addEventListener('click',()=>{
  const clean=data.filter(r=>String(r.name).trim()&&clampAmt(r.amount)>0);
  if(!clean.length){$('banner').innerHTML='<p class="bad">⚠ कोई सही row नहीं — नाम और रकम भरो।</p>';return}
  const key=(ownPhoto?'own':pageIdx)+':'+clean.map(dupKey).join(';');if(confirmedKeys.has(key)){$('banner').innerHTML='<p class="warn">⚠ ये rows पहले ही ledger में हैं — दोबारा नहीं जोड़े।</p>';return}confirmedKeys.add(key);
- ledgerRows.push(...clean.map(r=>({name:String(r.name).trim().slice(0,60),item:String(r.item||'').slice(0,80),amount:clampAmt(r.amount),type:r.type==='jama'?'jama':'udhaar',date:r.date||''})));
+ if(!ownPhoto&&!confirm('ये नमूना (sample) rows हैं — असली ग्राहक नहीं। फिर भी ledger में डालें? नमूना ग्राहकों पर WhatsApp button नहीं दिखेगा।'))return;
+ ledgerRows.push(...clean.map(r=>({name:String(r.name).trim().slice(0,60),item:String(r.item||'').slice(0,80),amount:clampAmt(r.amount),type:r.type==='jama'?'jama':'udhaar',date:r.date||'',sample:!ownPhoto})));
  save();renderLedger();$('banner').innerHTML='<p class="ok">✓ '+clean.length+' rows ledger में पक्के हो गए।</p>'});
 $('manualBtn').addEventListener('click',()=>{
  const name=$('mName').value.trim().slice(0,60),amount=clampAmt($('mAmount').value);
