@@ -7,6 +7,9 @@ t('esc xss',()=>assert.equal(esc('<img onerror="x">'),'&lt;img onerror=&quot;x&q
 t('clamp',()=>{assert.equal(clampAmt('450.6'),451);assert.equal(clampAmt(-5),0);assert.equal(clampAmt('abc'),0);assert.equal(clampAmt(9e9),1000000)});
 t('pageSum udhaar-jama',()=>assert.equal(pageSum([{amount:450,type:'udhaar'},{amount:200,type:'jama'}]),250));
 t('balances',()=>assert.deepEqual(balances([{name:'Ramesh',amount:450,type:'udhaar'},{name:'Ramesh',amount:200,type:'jama'},{name:' ',amount:99,type:'udhaar'}]),{Ramesh:250}));
+t('balances case-merge keeps total',()=>assert.deepEqual(balances([{name:'Ramesh',amount:450,type:'udhaar'},{name:'ramesh',amount:200,type:'jama'},{name:'RAMESH',amount:50,type:'udhaar'}]),{Ramesh:300}));
+t('own-photo honesty',()=>{for(const x of ['ownPhoto=true','frozenAcc','Reload sample rows','अपना फोटो mode'])assert(h.includes(x),x);assert(!h.includes('Rows निकालो / Extract'))});
+t('save failure surfaced',()=>assert(h.includes('saveWarn')&&h.includes('storage full/blocked')));
 t('accuracy messy',()=>{const a=fieldAccuracy([{name:'Mohar',amount:450,type:'udhaar'}],[{name:'Mohan',amount:480,type:'udhaar'}]);assert.deepEqual(a,{name:0,amount:0,type:100,n:1})});
 t('accuracy perfect',()=>assert.equal(fieldAccuracy([{name:'Amit',amount:240,type:'udhaar'}],[{name:'amit',amount:240,type:'udhaar'}]).amount,100));
 t('duplicates flagged',()=>{const d=duplicates([{name:'Geeta',amount:360,type:'udhaar',date:'2026-12-16'},{name:'Geeta',amount:360,type:'udhaar',date:'2026-12-16'},{name:'Geeta',amount:360,type:'udhaar',date:'2026-12-17'}]);assert.deepEqual([...d],[1])});
