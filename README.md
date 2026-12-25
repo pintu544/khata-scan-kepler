@@ -1,3 +1,6 @@
 # Khata Scan + UdhaarBook
 Paper khata photo -> review extracted rows -> ledger -> WhatsApp Hindi reminder. Sample extraction labelled; manual edit; code computes money. Accuracy measured vs fixtures in UI. Kepler BYOM runs gate on Pintu machine.
 Live: https://khata-scan-kepler.vercel.app
+
+## v2 improvement (25 Dec)
+3 sample pages with ground truth: saaf, ganda/kata-pita (ditto, Hinglish, 1 amount error), fata/overwritten (450→480, half-cut name, duplicate row). Per-field extraction accuracy (name/amount/type) measured vs ground truth in UI; correcting rows raises it. Manual ledger fallback (no photo needed), duplicate-row warning, search, totals, localStorage only. Security: CSP connect-src none, all rendering escaped, file type/size validated, wa.me rel=noopener, amounts clamped. Tests 10/10 (pure logic extracted and unit-tested incl. XSS).

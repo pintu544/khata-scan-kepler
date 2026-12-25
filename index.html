@@ -1,17 +1,174 @@
-<!doctype html><html lang="hi"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Khata Scan</title><style>body{font-family:system-ui;margin:0;background:#fff8e6;color:#231}header{background:#7c2d12;color:#fff;padding:20px}main{max-width:900px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ead9b0;border-radius:16px;padding:16px;margin:12px 0}button{background:#ea580c;color:#fff;border:0;padding:12px 16px;border-radius:10px}input{padding:8px;width:90px}table{width:100%;overflow:auto}.low{background:#fee2e2}.ok{background:#dcfce7}</style></head><body><header><h1>📒 Khata Scan</h1><p>Khatabook helps from today. Khata Scan brings your last 3 years.</p></header><main>
-<section class=card><h2>1. Khata page photo</h2><input type=file accept=image/* id=photo><p id=photoName>Sample page loaded (labelled sample extraction)</p><button onclick=extract()>Extract rows</button></section>
-<section class=card><h2>2. Review rows</h2><div id=banner></div><div style=overflow:auto><table id=rows></table></div><p>Page total ₹<input id=pageTotal value=1850> Computed ₹<b id=computed></b></p><button onclick=ledger()>Confirm to ledger</button></section>
-<section class=card><h2>3. Udhaar ledger</h2><div id=ledger></div></section>
-<p>Extraction accuracy on fixtures: <b id=acc></b> · Kepler BYOM gate: runs on Pintu machine.</p></main>
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Khata Scan — बही खाता, फोन में</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,'Noto Sans Devanagari',sans-serif;margin:0;background:#f3e9d2;color:#2b1d0e}
+header{background:#14532d;color:#fff;padding:18px 16px;border-bottom:6px solid #b91c1c}
+header h1{margin:0;font-size:28px}header p{margin:4px 0 0;opacity:.92}
+main{max-width:860px;margin:auto;padding:14px}
+.card{background:#fffdf4;background-image:repeating-linear-gradient(#fffdf4,#fffdf4 31px,#e7dcc0 32px);border:1px solid #d8c690;border-left:5px solid #b91c1c;border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
+h2{margin:0 0 10px;font-size:20px}
+button{background:#15803d;color:#fff;border:0;padding:13px 18px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;min-height:48px}
+button.alt{background:#fff;color:#14532d;border:2px solid #15803d}
+button.danger{background:#b91c1c;padding:8px 12px;min-height:40px}
+input,select{padding:11px;border:1.5px solid #a98f56;border-radius:9px;font-size:16px;background:#fff;max-width:100%}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pagebtn[aria-pressed=true]{background:#b91c1c}
+table{width:100%;border-collapse:collapse;background:#fffc}
+th,td{padding:8px 6px;border-bottom:1px solid #e7dcc0;text-align:left;vertical-align:top}
+td input{width:92px;padding:8px}
+.low{background:#fee2e2}.ok{background:#dcfce7;padding:10px;border-radius:9px}.warn{background:#fef3c7;padding:10px;border-radius:9px}.bad{background:#fee2e2;padding:10px;border-radius:9px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:700}
+.b-udhaar{background:#fee2e2;color:#991b1b}.b-jama{background:#dcfce7;color:#166534}
+.cust{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fffc;border:1px solid #e7dcc0;border-radius:12px;padding:12px;margin:8px 0;flex-wrap:wrap}
+.big{font-size:22px;font-weight:800}.muted{color:#6b5a3e;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.stat{background:#14532d;color:#fff;border-radius:12px;padding:12px}.stat b{font-size:24px;display:block}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media(max-width:560px){th:nth-child(2),td:nth-child(2){display:none}header h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header><h1>📒 Khata Scan</h1><p>पुरानी बही का फोटो → साफ़ उधार खाता। Khatabook helps from today — Khata Scan brings your last 3 years.</p></header>
+<main>
+<section class="card" aria-label="Khata page">
+<h2>1️⃣ बही के पन्ने का फोटो</h2>
+<div class="rowbtns" role="group" aria-label="Sample pages">
+<button class="pagebtn" data-page="0" aria-pressed="true">साफ़ पन्ना</button>
+<button class="pagebtn" data-page="1" aria-pressed="false">गन्दा / कटा-पिटा पन्ना</button>
+<button class="pagebtn" data-page="2" aria-pressed="false">फटा + ऊपर लिखा पन्ना</button>
+</div>
+<p class="muted" id="pageNote"></p>
+<label>अपना फोटो चुनें (JPG/PNG, max 8 MB)<br><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
+<p id="photoName" class="muted">Sample extraction shown — labelled sample. Real extraction runs via Kepler BYOM on your machine; every row stays editable.</p>
+<img id="preview" alt="" style="max-width:100%;border-radius:10px;display:none">
+<div class="rowbtns"><button id="extractBtn">Rows निकालो / Extract</button></div>
+<p id="acc" aria-live="polite"></p>
+</section>
+
+<section class="card" aria-label="Review rows">
+<h2>2️⃣ Rows जाँचो — लाल = ध्यान दो</h2>
+<div id="banner" aria-live="polite"></div>
+<div style="overflow:auto"><table id="rows"></table></div>
+<p>पन्ने पर लिखा कुल ₹ <input id="pageTotal" type="number" min="0" step="1"> · हिसाब से ₹ <b id="computed" class="big"></b></p>
+<div class="rowbtns">
+<button id="addRow" class="alt">+ Row जोड़ो</button>
+<button id="confirmBtn">✓ Ledger में पक्का करो</button>
+</div>
+</section>
+
+<section class="card" aria-label="Manual entry">
+<h2>✍️ फोटो नहीं चला? हाथ से लिखो (ledger fallback)</h2>
+<p class="muted">Extraction fail हो या पन्ना बहुत खराब हो — बिना फोटो के भी खाता चलता रहेगा।</p>
+<div class="grid">
+<input id="mName" placeholder="नाम / Name" maxlength="60">
+<input id="mItem" placeholder="सामान / Item" maxlength="80">
+<input id="mAmount" type="number" min="1" max="1000000" placeholder="₹ रकम">
+<select id="mType"><option value="udhaar">उधार दिया</option><option value="jama">जमा मिला</option></select>
+</div>
+<div class="rowbtns"><button id="manualBtn" class="alt">Ledger में जोड़ो</button></div>
+</section>
+
+<section class="card" aria-label="Ledger">
+<h2>3️⃣ उधार खाता / Ledger</h2>
+<div class="grid" id="stats"></div>
+<p><input id="search" placeholder="🔍 ग्राहक खोजो…" maxlength="60" style="width:100%"></p>
+<div id="ledger"></div>
+<div class="rowbtns"><button id="clearBtn" class="danger">सब साफ़ करो</button></div>
+<p class="muted">Data सिर्फ़ इसी फोन/browser में रहता है (localStorage). कोई server, कोई upload नहीं। Model कभी पैसे का हिसाब नहीं करता — हिसाब code करता है।</p>
+</section>
+</main>
 <script>
-let data=[{name:'Ramesh',item:'Atta 10kg',amount:450,date:'2026-12-20',type:'udhaar',confidence:.96},{name:'Sunita',item:'Tel 1L',amount:180,date:'2026-12-21',type:'udhaar',confidence:.91},{name:'Ramesh',item:'Cash diya',amount:200,date:'2026-12-22',type:'jama',confidence:.62},{name:'Amit',item:'Chini 5kg',amount:240,date:'2026-12-23',type:'udhaar',confidence:.88}];
-const truth=[450,180,200,240];
-function extract(){render()}
-function render(){rows.innerHTML='<tr><th>Name<th>Item<th>₹<th>Type<th>Confidence</tr>'+data.map((r,i)=>`<tr class="${r.confidence<.8?'low':''}"><td>${r.name}<td>${r.item}<td><input value=${r.amount} onchange="data[${i}].amount=+this.value;render()"><td>${r.type}<td>${Math.round(r.confidence*100)}%${r.confidence<.8?' ⚠ review':''}</tr>`).join('');
-let total=data.reduce((s,r)=>s+(r.type=='udhaar'?r.amount:-r.amount),0);computed.textContent=total;
-banner.innerHTML=total==pageTotal.value?'<p class=ok>✓ Page total matches</p>':'<p class=low>⚠ Mismatch: page ₹'+pageTotal.value+' vs computed ₹'+total+'</p>';
-let correct=data.filter((r,i)=>r.amount==truth[i]).length;acc.textContent=correct+'/'+truth.length+' amounts ('+Math.round(correct/truth.length*100)+'%)';}
-function ledger(){let bal={};data.forEach(r=>bal[r.name]=(bal[r.name]||0)+(r.type=='udhaar'?r.amount:-r.amount));
-document.getElementById('ledger').innerHTML=Object.entries(bal).map(([n,b])=>`<p><b>${n}</b> ₹${b} ${b>0?`<a target=_blank href="https://wa.me/?text=${encodeURIComponent('Namaste '+n+', aapka udhaar ₹'+b+' baki hai. Kripya jama kar dein. - Khata Scan')}"><button>WhatsApp reminder</button></a>`:''}</p>`).join('')}
-photo.onchange=e=>photoName.textContent=e.target.files[0]?.name+' uploaded — review extracted rows below';render();
-</script></body></html>
+'use strict';
+/*PURE-START*/
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clampAmt=v=>{const n=Math.round(Number(v));return Number.isFinite(n)?Math.min(1000000,Math.max(0,n)):0};
+const signed=r=>r.type==='jama'?-clampAmt(r.amount):clampAmt(r.amount);
+const pageSum=rows=>rows.reduce((s,r)=>s+signed(r),0);
+function balances(rows){const b={};for(const r of rows){const n=String(r.name||'').trim();if(!n)continue;b[n]=(b[n]||0)+signed(r)}return b}
+function fieldAccuracy(rows,truth){if(!truth.length)return null;let name=0,amount=0,type=0;
+ rows.slice(0,truth.length).forEach((r,i)=>{if(String(r.name).trim().toLowerCase()===truth[i].name.toLowerCase())name++;if(clampAmt(r.amount)===truth[i].amount)amount++;if(r.type===truth[i].type)type++});
+ const pct=x=>Math.round(x/truth.length*100);return{name:pct(name),amount:pct(amount),type:pct(type),n:truth.length}}
+const dupKey=r=>[String(r.name).trim().toLowerCase(),clampAmt(r.amount),r.type,r.date||''].join('|');
+function duplicates(rows){const seen=new Map(),dups=new Set();rows.forEach((r,i)=>{const k=dupKey(r);if(seen.has(k))dups.add(i);else seen.set(k,i)});return dups}
+/*PURE-END*/
+
+/* Messy ground-truth fixtures: truth = what the page really says,
+   extracted = what the (sample) model read, errors included on purpose. */
+const PAGES=[
+{note:'साफ़ पन्ना — साफ़ लिखावट, कुल लिखा है।',pageTotal:670,
+ truth:[{name:'Ramesh',item:'Atta 10kg',amount:450,date:'2026-12-20',type:'udhaar'},{name:'Sunita',item:'Tel 1L',amount:180,date:'2026-12-21',type:'udhaar'},{name:'Ramesh',item:'Cash diya',amount:200,date:'2026-12-22',type:'jama'},{name:'Amit',item:'Chini 5kg',amount:240,date:'2026-12-23',type:'udhaar'}],
+ extracted:[{name:'Ramesh',item:'Atta 10kg',amount:450,date:'2026-12-20',type:'udhaar',confidence:.96},{name:'Sunita',item:'Tel 1L',amount:180,date:'2026-12-21',type:'udhaar',confidence:.91},{name:'Ramesh',item:'Cash diya',amount:200,date:'2026-12-22',type:'jama',confidence:.88},{name:'Amit',item:'Chini 5kg',amount:240,date:'2026-12-23',type:'udhaar',confidence:.9}]},
+{note:'गन्दा पन्ना — छोटे नाम, "do" ditto, कटी रकम, Hinglish. Model 2 रकम गलत पढ़ता है — लाल row जाँचो।',pageTotal:1245,
+ truth:[{name:'Ramu Kaka',item:'Chawal 25kg',amount:1100,date:'2026-12-18',type:'udhaar'},{name:'Ramu Kaka',item:'Dal 2kg',amount:260,date:'2026-12-18',type:'udhaar'},{name:'Priya',item:'Sabun + Surf',amount:185,date:'2026-12-19',type:'udhaar'},{name:'Priya',item:'Cash jama',amount:300,date:'2026-12-21',type:'jama'}],
+ extracted:[{name:'Ramu Kaka',item:'Chawal 25kg',amount:1100,date:'2026-12-18',type:'udhaar',confidence:.93},{name:'Ramu Kaka',item:'Dal 2kg',amount:200,date:'2026-12-18',type:'udhaar',confidence:.57},{name:'Priya',item:'Sabun + Surf',amount:185,date:'2026-12-19',type:'udhaar',confidence:.84},{name:'Priya',item:'Cash jama',amount:300,date:'2026-12-21',type:'jama',confidence:.79}]},
+{note:'फटा पन्ना — ऊपर overwritten रकम (450→480), नाम आधा कटा, एक row दो बार लिखा।',pageTotal:915,
+ truth:[{name:'Vikash',item:'Atta + Chini',amount:480,date:'2026-12-15',type:'udhaar'},{name:'Geeta',item:'Tel 2L',amount:360,date:'2026-12-16',type:'udhaar'},{name:'Vikash',item:'Cash jama',amount:150,date:'2026-12-17',type:'jama'},{name:'Mohan',item:'Biscuit packet',amount:225,date:'2026-12-17',type:'udhaar'}],
+ extracted:[{name:'Vikash',item:'Atta + Chini',amount:450,date:'2026-12-15',type:'udhaar',confidence:.61},{name:'Geeta',item:'Tel 2L',amount:360,date:'2026-12-16',type:'udhaar',confidence:.89},{name:'Vikash',item:'Cash jama',amount:150,date:'2026-12-17',type:'jama',confidence:.86},{name:'Mohar',item:'Biscuit packet',amount:225,date:'2026-12-17',type:'udhaar',confidence:.52},{name:'Geeta',item:'Tel 2L',amount:360,date:'2026-12-16',type:'udhaar',confidence:.44}]}
+];
+let pageIdx=0,data=[],ledgerRows=[];
+try{ledgerRows=JSON.parse(localStorage.getItem('khatascan.v2')||'[]');if(!Array.isArray(ledgerRows))ledgerRows=[]}catch(e){ledgerRows=[]}
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem('khatascan.v2',JSON.stringify(ledgerRows.slice(-500)))}catch(e){}}
+function loadPage(i){pageIdx=i;document.querySelectorAll('.pagebtn').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.page===i)));
+ $('pageNote').textContent=PAGES[i].note;$('pageTotal').value=PAGES[i].pageTotal;
+ data=PAGES[i].extracted.map(r=>({...r}));render()}
+function render(){
+ const dups=duplicates(data);
+ $('rows').innerHTML='<tr><th>नाम<th>सामान<th>₹<th>किस्म<th>भरोसा<th></tr>'+data.map((r,i)=>{
+  const flag=r.confidence<.8||dups.has(i);
+  return `<tr class="${flag?'low':''}"><td><input value="${esc(r.name)}" maxlength="60" data-i="${i}" data-f="name" aria-label="Name">
+  <td>${esc(r.item)}<td><input type="number" min="0" max="1000000" value="${clampAmt(r.amount)}" data-i="${i}" data-f="amount" aria-label="Amount">
+  <td><span class="badge b-${r.type==='jama'?'jama':'udhaar'}">${r.type==='jama'?'जमा':'उधार'}</span>
+  <td>${Math.round((r.confidence||0)*100)}%${r.confidence<.8?' ⚠':''}${dups.has(i)?' ⚠ दो बार?':''}
+  <td><button class="danger" data-del="${i}" aria-label="Delete row">✕</button></tr>`}).join('');
+ document.querySelectorAll('#rows input').forEach(inp=>inp.addEventListener('change',e=>{const i=+e.target.dataset.i,f=e.target.dataset.f;
+  data[i][f]=f==='amount'?clampAmt(e.target.value):e.target.value.slice(0,60);render()}));
+ document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{data.splice(+b.dataset.del,1);render()}));
+ const total=pageSum(data);$('computed').textContent=total;
+ const pt=clampAmt($('pageTotal').value),low=data.filter(r=>r.confidence<.8).length;
+ $('banner').innerHTML=(total===pt?'<p class="ok">✓ पन्ने का कुल मिल गया</p>':`<p class="bad">⚠ कुल नहीं मिला: पन्ना ₹${pt} vs हिसाब ₹${total} (फर्क ₹${Math.abs(pt-total)}) — लाल rows जाँचो</p>`)
+  +(low?`<p class="warn">⚠ ${low} row कम भरोसे वाले हैं — पक्का करने से पहले देख लो।</p>`:'');
+ const a=fieldAccuracy(data,PAGES[pageIdx].truth);
+ $('acc').innerHTML=a?`📏 इस sample पन्ने पर extraction accuracy (ground truth से): नाम <b>${a.name}%</b> · रकम <b>${a.amount}%</b> · किस्म <b>${a.type}%</b> (${a.n} rows). गलती सुधारते ही % बढ़ेगा।`:'';
+ renderLedger();
+}
+function renderLedger(){
+ const bal=balances(ledgerRows),q=$('search').value.trim().toLowerCase();
+ const entries=Object.entries(bal).filter(([n])=>!q||n.toLowerCase().includes(q)).sort((a,b)=>b[1]-a[1]);
+ const totalUdhaar=Object.values(bal).filter(v=>v>0).reduce((s,v)=>s+v,0);
+ $('stats').innerHTML=`<div class="stat">कुल उधार बाकी<b>₹${totalUdhaar}</b></div><div class="stat">ग्राहक<b>${Object.keys(bal).length}</b></div><div class="stat">Entries<b>${ledgerRows.length}</b></div>`;
+ $('ledger').innerHTML=entries.length?entries.map(([n,b])=>`<div class="cust"><div><b>${esc(n)}</b><br><span class="muted">${b>0?'उधार बाकी':b<0?'जमा ज़्यादा':'हिसाब साफ़ ✓'}</span></div>
+  <div class="big" style="color:${b>0?'#b91c1c':'#166534'}">₹${Math.abs(b)}</div>
+  ${b>0?`<a target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent('Namaste '+n+', aapka udhaar ₹'+b+' baki hai. Kripya jama kar dein. Dhanyavaad!')}"><button>WhatsApp याद दिलाओ</button></a>`:''}</div>`).join('')
+  :'<p class="muted">अभी ledger खाली है — ऊपर rows पक्का करो या हाथ से लिखो।</p>';
+}
+document.querySelectorAll('.pagebtn').forEach(b=>b.addEventListener('click',()=>loadPage(+b.dataset.page)));
+$('extractBtn').addEventListener('click',()=>loadPage(pageIdx));
+$('pageTotal').addEventListener('change',render);
+$('search').addEventListener('input',renderLedger);
+$('addRow').addEventListener('click',()=>{data.push({name:'',item:'हाथ से',amount:0,date:'',type:'udhaar',confidence:1});render()});
+$('confirmBtn').addEventListener('click',()=>{
+ const clean=data.filter(r=>String(r.name).trim()&&clampAmt(r.amount)>0);
+ if(!clean.length){$('banner').innerHTML='<p class="bad">⚠ कोई सही row नहीं — नाम और रकम भरो।</p>';return}
+ ledgerRows.push(...clean.map(r=>({name:String(r.name).trim().slice(0,60),item:String(r.item||'').slice(0,80),amount:clampAmt(r.amount),type:r.type==='jama'?'jama':'udhaar',date:r.date||''})));
+ save();renderLedger();$('banner').innerHTML='<p class="ok">✓ '+clean.length+' rows ledger में पक्के हो गए।</p>'});
+$('manualBtn').addEventListener('click',()=>{
+ const name=$('mName').value.trim().slice(0,60),amount=clampAmt($('mAmount').value);
+ if(!name||amount<=0){alert('नाम और रकम ज़रूरी है');return}
+ ledgerRows.push({name,item:$('mItem').value.trim().slice(0,80),amount,type:$('mType').value==='jama'?'jama':'udhaar',date:''});
+ $('mName').value=$('mItem').value=$('mAmount').value='';save();renderLedger()});
+$('clearBtn').addEventListener('click',()=>{if(confirm('पूरा ledger साफ़ करें?')){ledgerRows=[];save();renderLedger()}});
+$('photo').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>8*1024*1024){$('photoName').textContent='⚠ सिर्फ़ JPG/PNG/WebP, max 8 MB.';e.target.value='';return}
+ $('photoName').textContent=f.name+' — photo phone में ही है, upload नहीं हुआ। Kepler extraction के बाद rows यहाँ जाँचो; तब तक sample rows हैं।';
+ const img=$('preview');img.src=URL.createObjectURL(f);img.style.display='block'});
+loadPage(0);
+</script>
+</body>
+</html>
