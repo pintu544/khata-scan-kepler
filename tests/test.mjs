@@ -1,7 +1,7 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const h=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const pure=h.split('/*PURE-START*/')[1].split('/*PURE-END*/')[0];
-const {esc,clampAmt,pageSum,balances,fieldAccuracy,duplicates}=new Function(pure+';return{esc,clampAmt,pageSum,balances,fieldAccuracy,duplicates}')();
+const {esc,clampAmt,pageSum,balances,fieldAccuracy,duplicates,parseOcrLines}=new Function(pure+';return{esc,clampAmt,pageSum,balances,fieldAccuracy,duplicates,parseOcrLines}')();
 let n=0;const t=(name,fn)=>{fn();n++;console.log('ok',name)};
 t('esc xss',()=>assert.equal(esc('<img onerror="x">'),'&lt;img onerror=&quot;x&quot;&gt;'));
 t('clamp',()=>{assert.equal(clampAmt('450.6'),451);assert.equal(clampAmt(-5),0);assert.equal(clampAmt('abc'),0);assert.equal(clampAmt(9e9),1000000)});
@@ -13,7 +13,20 @@ t('save failure surfaced',()=>assert(h.includes('saveWarn')&&h.includes('storage
 t('accuracy messy',()=>{const a=fieldAccuracy([{name:'Mohar',amount:450,type:'udhaar'}],[{name:'Mohan',amount:480,type:'udhaar'}]);assert.deepEqual(a,{name:0,amount:0,type:100,n:1})});
 t('accuracy perfect',()=>assert.equal(fieldAccuracy([{name:'Amit',amount:240,type:'udhaar'}],[{name:'amit',amount:240,type:'udhaar'}]).amount,100));
 t('duplicates flagged',()=>{const d=duplicates([{name:'Geeta',amount:360,type:'udhaar',date:'2026-12-16'},{name:'Geeta',amount:360,type:'udhaar',date:'2026-12-16'},{name:'Geeta',amount:360,type:'udhaar',date:'2026-12-17'}]);assert.deepEqual([...d],[1])});
-t('csp + no connect',()=>{assert(h.includes("connect-src 'none'"));assert(h.includes('rel="noopener noreferrer"'))});
+t('csp self connect only',()=>{assert(h.includes("connect-src 'self'"));assert(!h.includes("connect-src 'none'"));assert(h.includes('rel="noopener noreferrer"'))});
 t('fallback + fixtures present',()=>{for(const s of ['ledger fallback','गन्दा','फटा','ground truth','localStorage'])assert(h.includes(s),s)});
 t('no eval/document.write',()=>{assert(!h.includes('eval('));assert(!h.includes('document.write'))});
+t('confirm-cancel no lockout + keys persist',()=>{assert(h.indexOf("confirm(t('sampleConfirm')))return;confirmedKeys.add(key)")>0);assert(h.includes('khatascan.keys'))});
+t('500 cap warned + sample excluded from total',()=>{assert(h.includes('500 से ज़्यादा'));assert(h.includes('!sampleOnly.has(n)'))});
+
+t('ocr parser gate fixtures',()=>{
+ const lines=['Khata - December','20/12 Ramesh','Atta 10kg','450 udhaar','22/12 Ramesh','Cash diya','200 jama','18/12 Ramu Kaka Chawal 25kg 1100 udhaar'];
+ const r=parseOcrLines(lines.map(text=>({text,conf:.95})),2026);
+ assert.equal(r.length,3);assert.deepEqual(r.map(x=>[x.name,x.amount,x.type]),[['Ramesh',450,'udhaar'],['Ramesh',200,'jama'],['Ramu Kaka',1100,'udhaar']]);
+ assert.equal(r[0].item,'Atta 10kg')});
+t('ocr parser no amount no row',()=>assert.equal(parseOcrLines([{text:'20/12 Ramesh Atta',conf:.9}],2026).length,0));
+t('i18n toggle hi-en persisted',()=>{for(const x of ['langHi','langEn','khatascan.lang','data-i18n','applyLang','You Gave','उधार खाता','Udhaar ledger'])assert(h.includes(x),x)});
+t('i18n keys parity',()=>{const m=h.match(/const STR=\{([\s\S]*?)\n\};/);assert(m);const STR=new Function('return {'+m[1]+'}')();assert.deepEqual(Object.keys(STR.hi).sort(),Object.keys(STR.en).sort())});
+t('devanagari direction words',()=>{const r=parseOcrLines([{text:'12/12 रमेश जमा 200',conf:.9},{text:'13/12 रमेश उधार 300',conf:.9}],2026);assert.deepEqual(r.map(x=>x.type),['jama','udhaar'])});
+t('sample isolated from real balance',()=>{assert(h.includes('realBal=balances(ledgerRows.filter(r=>!r.sample))'));assert(h.includes('Object.values(realBal)'))});
 console.log(n+'/'+n+' pass');
