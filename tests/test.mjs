@@ -1,7 +1,7 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const h=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const pure=h.split('/*PURE-START*/')[1].split('/*PURE-END*/')[0];
-const {esc,clampAmt,pageSum,balances,fieldAccuracy,duplicates,parseOcrLines}=new Function(pure+';return{esc,clampAmt,pageSum,balances,fieldAccuracy,duplicates,parseOcrLines}')();
+const {esc,clampAmt,pageSum,balances,collectTotal,fieldAccuracy,duplicates,parseOcrLines}=new Function(pure+';return{esc,clampAmt,pageSum,balances,collectTotal,fieldAccuracy,duplicates,parseOcrLines}')();
 let n=0;const t=(name,fn)=>{fn();n++;console.log('ok',name)};
 t('esc xss',()=>assert.equal(esc('<img onerror="x">'),'&lt;img onerror=&quot;x&quot;&gt;'));
 t('clamp',()=>{assert.equal(clampAmt('450.6'),451);assert.equal(clampAmt(-5),0);assert.equal(clampAmt('abc'),0);assert.equal(clampAmt(9e9),1000000)});
@@ -28,5 +28,5 @@ t('ocr parser no amount no row',()=>assert.equal(parseOcrLines([{text:'20/12 Ram
 t('i18n toggle hi-en persisted',()=>{for(const x of ['langHi','langEn','khatascan.lang','data-i18n','applyLang','You Gave','उधार खाता','Udhaar ledger'])assert(h.includes(x),x)});
 t('i18n keys parity',()=>{const m=h.match(/const STR=\{([\s\S]*?)\n\};/);assert(m);const STR=new Function('return {'+m[1]+'}')();assert.deepEqual(Object.keys(STR.hi).sort(),Object.keys(STR.en).sort())});
 t('devanagari direction words',()=>{const r=parseOcrLines([{text:'12/12 रमेश जमा 200',conf:.9},{text:'13/12 रमेश उधार 300',conf:.9}],2026);assert.deepEqual(r.map(x=>x.type),['jama','udhaar'])});
-t('sample isolated from real balance',()=>{assert(h.includes('realBal=balances(ledgerRows.filter(r=>!r.sample))'));assert(h.includes('Object.values(realBal)'))});
+t('collect total matches displayed sample ledger 670',()=>{const bal=balances([{name:'Ramesh',amount:450,type:'udhaar'},{name:'Sunita',amount:180,type:'udhaar'},{name:'Ramesh',amount:200,type:'jama'},{name:'Amit',amount:240,type:'udhaar'}]);assert.deepEqual(bal,{Ramesh:250,Sunita:180,Amit:240});assert.equal(collectTotal(bal),670);assert.equal(collectTotal({A:250,B:-50,C:0}),250);assert(h.includes('collectTotal(bal)'))});
 console.log(n+'/'+n+' pass');

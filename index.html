@@ -126,6 +126,7 @@ const fmt=n=>'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
 const signed=r=>r.type==='jama'?-clampAmt(r.amount):clampAmt(r.amount);
 const pageSum=rows=>rows.reduce((s,r)=>s+signed(r),0);
 function balances(rows){const b={};for(const r of rows){const n=String(r.name||'').trim();if(!n)continue;const k=Object.keys(b).find(x=>x.toLowerCase()===n.toLowerCase())||n;b[k]=(b[k]||0)+signed(r)}return b}
+const collectTotal=bal=>Object.values(bal).filter(v=>v>0).reduce((s,v)=>s+v,0);
 function fieldAccuracy(rows,truth){if(!truth.length)return null;let name=0,amount=0,type=0;
  rows.slice(0,truth.length).forEach((r,i)=>{if(String(r.name).trim().toLowerCase()===truth[i].name.toLowerCase())name++;if(clampAmt(r.amount)===truth[i].amount)amount++;if(r.type===truth[i].type)type++});
  const denom=Math.max(truth.length,rows.length);const pct=x=>Math.round(x/denom*100);return{name:pct(name),amount:pct(amount),type:pct(type),n:truth.length}}
@@ -223,7 +224,7 @@ function renderLedger(){
  const realBal=balances(ledgerRows.filter(r=>!r.sample)),sampleBal=balances(ledgerRows.filter(r=>r.sample)),bal={...sampleBal,...realBal},q=$('search').value.trim().toLowerCase();
  const entries=Object.entries(bal).filter(([n])=>!q||n.toLowerCase().includes(q)||ledgerRows.some(r=>String(r.name).trim().toLowerCase()===n.toLowerCase()&&String(r.item||'').toLowerCase().includes(q))).sort((a,b)=>b[1]-a[1]);
  const sampleOnly=new Set(Object.keys(bal).filter(n=>ledgerRows.filter(r=>String(r.name).trim().toLowerCase()===n.toLowerCase()).every(r=>r.sample)));
- const totalUdhaar=Object.values(realBal).filter(v=>v>0).reduce((s,v)=>s+v,0);
+ const totalUdhaar=collectTotal(bal);
  $('stats').innerHTML=`<div class="stat">${t('toCollect')}<b style="color:${totalUdhaar>0?'#c62828':'#0b6e2f'}">${fmt(totalUdhaar)}</b></div><div class="stat">${t('customers')}<b>${Object.keys(bal).length}</b></div><div class="stat">${t('entries')}<b>${ledgerRows.length}</b></div>`;
  $('ledger').innerHTML=entries.length?entries.map(([n,b])=>`<div class="cust"><div class="custleft"><span class="avatar">${esc(n.trim().charAt(0).toUpperCase()||'?')}</span><div><b>${esc(n)}</b>${sampleOnly.has(n)?` <span class="badge b-sample">${t('sampleBadge')}</span>`:''}<br><span class="muted">${b>0?t('due'):b<0?t('extra'):t('settled')}</span></div></div>
   <div class="big" style="color:${b>0?'#b91c1c':'#166534'}">${fmt(b)}</div>
