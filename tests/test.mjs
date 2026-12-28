@@ -28,10 +28,12 @@ t('ocr parser no amount no row',()=>assert.equal(parseOcrLines([{text:'20/12 Ram
 t('i18n toggle hi-en persisted',()=>{for(const x of ['langHi','langEn','khatascan.lang','data-i18n','applyLang','You Gave','उधार खाता','Udhaar ledger'])assert(h.includes(x),x)});
 t('i18n keys parity',()=>{const m=h.match(/const STR=\{([\s\S]*?)\n\};/);assert(m);const STR=new Function('return {'+m[1]+'}')();assert.deepEqual(Object.keys(STR.hi).sort(),Object.keys(STR.en).sort())});
 t('devanagari direction words',()=>{const r=parseOcrLines([{text:'12/12 रमेश जमा 200',conf:.9},{text:'13/12 रमेश उधार 300',conf:.9}],2026);assert.deepEqual(r.map(x=>x.type),['jama','udhaar'])});
-t('collect total matches displayed sample ledger 670',()=>{const bal=balances([{name:'Ramesh',amount:450,type:'udhaar'},{name:'Sunita',amount:180,type:'udhaar'},{name:'Ramesh',amount:200,type:'jama'},{name:'Amit',amount:240,type:'udhaar'}]);assert.deepEqual(bal,{Ramesh:250,Sunita:180,Amit:240});assert.equal(collectTotal(bal),670);assert.equal(collectTotal({A:250,B:-50,C:0}),250);assert(h.includes('collectTotal(bal)'))});
+t('collect total matches displayed sample ledger 670',()=>{const bal=balances([{name:'Ramesh',amount:450,type:'udhaar'},{name:'Sunita',amount:180,type:'udhaar'},{name:'Ramesh',amount:200,type:'jama'},{name:'Amit',amount:240,type:'udhaar'}]);assert.deepEqual(bal,{Ramesh:250,Sunita:180,Amit:240});assert.equal(collectTotal(bal),670);assert.equal(collectTotal({A:250,B:-50,C:0}),250);assert(h.includes('collectTotal(realBal)'))});
 t('photo-first + samples collapsed',()=>{assert(h.indexOf('id="photo"')<h.indexOf('id="sampleBox"'));assert(h.includes('पहले नमूना देखो'));assert(h.includes('पूरी रोशनी'))});
 t('customer history + quick entry',()=>{for(const x of ['data-cust','data-quick','openCust','पुरानी एंट्री'])assert(h.includes(x),x)});
 t('backup restore + danger zone',()=>{for(const x of ['importFile','पुरानी कॉपी वापस लाओ','dangerZone'])assert(h.includes(x),x)});
 t('whatsapp devanagari hindi',()=>assert(h.includes('उधार बाकी है। कृपया जमा कर दें')));
 t('sticky confirm + mobile labels',()=>{assert(h.includes('stickybar'));assert(h.includes('fieldlbl'))});
+t('devanagari numerals + jama precedence',()=>{const r=parseOcrLines([{text:'१२/१२ रमेश जमा दिया २००',conf:.9}],2026);assert.equal(r[0].amount,200);assert.equal(r[0].type,'jama')});
+t('sample excluded from stats + gate + race',()=>{for(const x of ['collectTotal(realBal)','gateQ','extractToken','ocrWarn'])assert(h.includes(x),x)});
 console.log(n+'/'+n+' pass');

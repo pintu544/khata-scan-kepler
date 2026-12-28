@@ -7,3 +7,6 @@ Live: https://khata-scan-kepler.vercel.app
 
 ## v2.2 (25 Dec night)
 Own-photo mode now removes sample rows/accuracy/page-total and disables sample reload (no sample shown as your photo's extraction); accuracy is frozen pre-edit; case-variant names merge without losing balance; localStorage save failures are shown with a backup prompt; item field editable; confirm-once holds across page switches. Still no real photo extraction in the hosted demo — Kepler BYOM gate on Pintu's machine remains the path to that.
+
+## v3 (29 Dec)
+Photo-first kirana UX, plain Hindi, customer history + quick entry, backup restore, sample excluded from real totals, reconciliation gate on mismatch/duplicate/low-confidence, Devanagari numerals, handwritten-weakness disclosure, extraction race guard. Tests 28/28. Live: https://khatascan.xyz
